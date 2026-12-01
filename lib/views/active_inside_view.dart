@@ -7,8 +7,6 @@ import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/app_widgets.dart';
 
-enum _InsideFilter { all, inside, tempOut }
-
 /// Daftar kendaraan yang masih berada di dalam bengkel.
 ///
 /// Pencarian memakai [SearchField] yang sudah di-debounce, filter bekerja di
@@ -37,7 +35,6 @@ class _ActiveInsideViewState extends State<ActiveInsideView> {
   final _searchController = TextEditingController();
 
   List<ActiveVehicle> _vehicles = const [];
-  _InsideFilter _filter = _InsideFilter.all;
   String _query = '';
   bool _isLoading = true;
   bool _isSearching = false;
@@ -113,25 +110,6 @@ class _ActiveInsideViewState extends State<ActiveInsideView> {
     _loadData(query: '', showSearching: false);
   }
 
-  void _selectFilter(_InsideFilter filter) {
-    if (_filter == filter) return;
-    setState(() => _filter = filter);
-  }
-
-  List<ActiveVehicle> get _filteredVehicles {
-    switch (_filter) {
-      case _InsideFilter.all:
-        return _vehicles;
-      case _InsideFilter.inside:
-        return _vehicles.where((v) => !v.isKeluarSementara).toList();
-      case _InsideFilter.tempOut:
-        return _vehicles.where((v) => v.isKeluarSementara).toList();
-    }
-  }
-
-  int get _tempOutCount => _vehicles.where((v) => v.isKeluarSementara).length;
-  int get _insideCount => _vehicles.where((v) => !v.isKeluarSementara).length;
-
   Future<void> _handleReEnter(ActiveVehicle vehicle) async {
     final session = AuthService.currentSession;
     final res = await ApiService.postReEnter(
@@ -153,10 +131,8 @@ class _ActiveInsideViewState extends State<ActiveInsideView> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final semantic = context.semantic;
     final texts = Theme.of(context).textTheme;
-    final filtered = _filteredVehicles;
+    final filtered = _vehicles;
     final now = widget.clock?.call() ?? DateTime.now();
 
     return Center(
@@ -181,48 +157,11 @@ class _ActiveInsideViewState extends State<ActiveInsideView> {
                     onChanged: _handleSearch,
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${filtered.length} kendaraan',
-                          style: texts.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '$_insideCount di bengkel · $_tempOutCount keluar sementara',
-                        style: texts.bodySmall?.copyWith(
-                          color: _tempOutCount > 0
-                              ? semantic.warning
-                              : scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      _buildFilterChip(
-                        label: 'Semua (${_vehicles.length})',
-                        selected: _filter == _InsideFilter.all,
-                        onSelected: () => _selectFilter(_InsideFilter.all),
-                      ),
-                      _buildFilterChip(
-                        label: 'Di Bengkel ($_insideCount)',
-                        selected: _filter == _InsideFilter.inside,
-                        onSelected: () => _selectFilter(_InsideFilter.inside),
-                      ),
-                      _buildFilterChip(
-                        label: 'Keluar Sementara ($_tempOutCount)',
-                        selected: _filter == _InsideFilter.tempOut,
-                        onSelected: () => _selectFilter(_InsideFilter.tempOut),
-                      ),
-                    ],
+                  Text(
+                    '${filtered.length} kendaraan di bengkel',
+                    style: texts.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),
@@ -297,44 +236,8 @@ class _ActiveInsideViewState extends State<ActiveInsideView> {
     );
   }
 
-  Widget _buildFilterChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onSelected,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    final texts = Theme.of(context).textTheme;
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => onSelected(),
-        showCheckmark: false,
-        materialTapTargetSize: MaterialTapTargetSize.padded,
-        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-        backgroundColor: scheme.surfaceContainer,
-        selectedColor: scheme.primaryContainer,
-        side: BorderSide(
-          color: selected
-              ? scheme.primary.withValues(alpha: 0.4)
-              : scheme.outlineVariant,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-        labelStyle: texts.labelLarge?.copyWith(
-          color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
   Widget _buildEmptyState() {
     final hasQuery = _query.trim().isNotEmpty;
-    final hasFilter = _filter != _InsideFilter.all;
 
     if (hasQuery) {
       return EmptyState(
@@ -344,17 +247,6 @@ class _ActiveInsideViewState extends State<ActiveInsideView> {
         actionLabel: 'Hapus pencarian',
         actionIcon: Icons.close_rounded,
         onAction: _clearSearch,
-      );
-    }
-
-    if (hasFilter) {
-      return EmptyState(
-        icon: Icons.filter_alt_off_outlined,
-        title: 'Tidak ada kendaraan pada filter ini',
-        message: 'Tampilkan semua kendaraan untuk melihat daftar lengkap.',
-        actionLabel: 'Tampilkan semua',
-        actionIcon: Icons.filter_alt_off_rounded,
-        onAction: () => _selectFilter(_InsideFilter.all),
       );
     }
 

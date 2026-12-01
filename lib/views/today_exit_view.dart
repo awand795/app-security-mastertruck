@@ -12,6 +12,8 @@ import '../widgets/app_widgets.dart';
 
 enum _ExitDateFilter { today, yesterday, todayAndYesterday }
 
+enum _ExitStatusFilter { all, finalExit, tempOut }
+
 /// Riwayat kendaraan yang sudah keluar (filter default Hari ini).
 ///
 /// Pencarian memakai [SearchField] yang di-debounce, daftar dapat ditarik
@@ -56,6 +58,7 @@ class _TodayExitViewState extends State<TodayExitView> {
 
   List<MemoKeluar> _memos = const [];
   _ExitDateFilter _dateFilter = _ExitDateFilter.today;
+  _ExitStatusFilter _statusFilter = _ExitStatusFilter.all;
   String _query = '';
   bool _isLoading = true;
   bool _isSearching = false;
@@ -136,7 +139,7 @@ class _TodayExitViewState extends State<TodayExitView> {
     _ExitDateFilter.todayAndYesterday => 'Hari ini & kemarin',
   };
 
-  List<MemoKeluar> get _filteredMemos {
+  List<MemoKeluar> get _dateFilteredMemos {
     final now = widget.clock?.call() ?? DateTime.now();
     final yesterday = now.subtract(const Duration(days: 1));
     final list = _memos.where((m) {
@@ -156,6 +159,16 @@ class _TodayExitViewState extends State<TodayExitView> {
     return list;
   }
 
+  List<MemoKeluar> _filterByStatus(List<MemoKeluar> list) {
+    return switch (_statusFilter) {
+      _ExitStatusFilter.all => list,
+      _ExitStatusFilter.finalExit =>
+        list.where((m) => !m.isKeluarSementara).toList(),
+      _ExitStatusFilter.tempOut =>
+        list.where((m) => m.isKeluarSementara).toList(),
+    };
+  }
+
   void _showDetail(MemoKeluar memo) {
     showDialog<void>(
       context: context,
@@ -171,7 +184,10 @@ class _TodayExitViewState extends State<TodayExitView> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final texts = Theme.of(context).textTheme;
-    final filtered = _filteredMemos;
+    final dateFiltered = _dateFilteredMemos;
+    final filtered = _filterByStatus(dateFiltered);
+    final finalExitCount = dateFiltered.where((m) => !m.isKeluarSementara).length;
+    final tempOutCount = dateFiltered.where((m) => m.isKeluarSementara).length;
 
     return Center(
       child: ConstrainedBox(
@@ -264,6 +280,34 @@ class _TodayExitViewState extends State<TodayExitView> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      _buildStatusChip(
+                        label: 'Semua (${dateFiltered.length})',
+                        selected: _statusFilter == _ExitStatusFilter.all,
+                        onSelected: () => setState(
+                          () => _statusFilter = _ExitStatusFilter.all,
+                        ),
+                      ),
+                      _buildStatusChip(
+                        label: 'Keluar ($finalExitCount)',
+                        selected: _statusFilter == _ExitStatusFilter.finalExit,
+                        onSelected: () => setState(
+                          () => _statusFilter = _ExitStatusFilter.finalExit,
+                        ),
+                      ),
+                      _buildStatusChip(
+                        label: 'Keluar Sementara ($tempOutCount)',
+                        selected: _statusFilter == _ExitStatusFilter.tempOut,
+                        onSelected: () => setState(
+                          () => _statusFilter = _ExitStatusFilter.tempOut,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -322,6 +366,41 @@ class _TodayExitViewState extends State<TodayExitView> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onSelected,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final texts = Theme.of(context).textTheme;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 40),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => onSelected(),
+        showCheckmark: false,
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+        backgroundColor: scheme.surfaceContainer,
+        selectedColor: scheme.primaryContainer,
+        side: BorderSide(
+          color: selected
+              ? scheme.primary.withValues(alpha: 0.4)
+              : scheme.outlineVariant,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        labelStyle: texts.labelLarge?.copyWith(
+          color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
