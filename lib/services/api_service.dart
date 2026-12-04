@@ -23,7 +23,7 @@ class ApiService {
   // 0. Get Active Gates from Database
   static Future<List<GateModel>> getGates() async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/gates',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/gates',
     );
     try {
       final res = await http
@@ -50,7 +50,7 @@ class ApiService {
   // 0a. Get Active Lokasi from Database
   static Future<List<LokasiItem>> getLokasi() async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/lokasi',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/lokasi',
     );
     try {
       final res = await http
@@ -77,7 +77,7 @@ class ApiService {
   // 0b. Get Active Tujuan Kedatangan from Database
   static Future<List<TujuanKedatanganItem>> getTujuanKedatangan() async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/tujuan-kedatangan',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/tujuan-kedatangan',
     );
     try {
       final res = await http
@@ -106,7 +106,7 @@ class ApiService {
   // 0c. Get Active Set Foto Configuration from Database
   static Future<List<SetFotoItem>> getSetFoto() async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/set-foto',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/set-foto',
     );
     try {
       final res = await http
@@ -133,7 +133,7 @@ class ApiService {
   // 0d. Get Active Panduan & SOP APK from Database
   static Future<List<PanduanApkItem>> getPanduanApk() async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/panduan-apk',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/panduan-apk',
     );
     try {
       final res = await http
@@ -160,7 +160,7 @@ class ApiService {
   // 1. Search Check-in Candidates (Booking + Registered Members)
   static Future<List<CheckinCandidate>> searchCandidates(String query) async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/checkin-candidates',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/checkin-candidates',
     ).replace(queryParameters: {'q': query});
 
     try {
@@ -198,7 +198,7 @@ class ApiService {
     String? lokasiNama,
   }) async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/check-in',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/check-in',
     );
 
     try {
@@ -256,7 +256,7 @@ class ApiService {
     required String base64Image,
   }) async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/add-foto',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/add-foto',
     );
 
     try {
@@ -288,7 +288,7 @@ class ApiService {
   }) async {
     final uri =
         Uri.parse(
-          '${ApiConfig.gatewayBaseUrl}/mastertruck/security/active-inside',
+          '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/active-inside',
         ).replace(
           queryParameters: {
             'q': query,
@@ -320,7 +320,7 @@ class ApiService {
     String? gateMasukName,
   }) async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/re-enter',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/re-enter',
     );
     try {
       final res = await http
@@ -358,7 +358,7 @@ class ApiService {
     String? lokasiKode,
   }) async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/check-out',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/check-out',
     );
 
     try {
@@ -406,7 +406,7 @@ class ApiService {
   // 6. Get Memo Keluar History (Today's exits)
   static Future<List<MemoKeluar>> getMemoKeluar({String query = ''}) async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/memo-keluar',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/memo-keluar',
     ).replace(queryParameters: {'q': query});
 
     try {
@@ -428,7 +428,7 @@ class ApiService {
   // 6b. Get photos for a visit (ms_foto)
   static Future<List<MsFoto>> getFotoKunjungan(int kunjunganId) async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/foto-kunjungan',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/foto-kunjungan',
     ).replace(queryParameters: {'kunjungan_id': kunjunganId.toString()});
 
     try {
@@ -455,7 +455,7 @@ class ApiService {
   // 7. Get Employee list for PIC dropdown
   static Future<List<EmployeeItem>> getEmployees({String query = ''}) async {
     final uri = Uri.parse(
-      '${ApiConfig.gatewayBaseUrl}/mastertruck/security/employees',
+      '${ApiConfig.gatewayBaseUrl}${ApiConfig.apiPrefix}/security/employees',
     ).replace(queryParameters: query.isNotEmpty ? {'q': query} : null);
 
     try {
